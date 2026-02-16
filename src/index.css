@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+    --color-primary: #ea2e49;
+    /* Energetic Red */
+    --color-secondary: #0f172a;
+    /* Slate 900 */
+    --color-accent: #2563eb;
+    /* Blue */
+    --font-sans: 'Open Sans', system-ui, sans-serif;
+    --font-heading: 'Oswald', sans-serif;
+
+    /* Animations */
+    --animate-bounce-in: bounce-in 0.5s ease-out forwards;
+    --animate-fade-in-up: fade-in-up 0.5s ease-out forwards;
+    --animate-zoom-custom: zoom-custom 20s linear infinite alternate;
+
+    @keyframes bounce-in {
+        0% {
+            opacity: 0;
+            transform: scale(0.3);
+        }
+
+        50% {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        70% {
+            transform: scale(0.9);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    @keyframes fade-in-up {
+        0% {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes zoom-custom {
+        0% {
+            transform: scale(1);
+        }
+
+        100% {
+            transform: scale(1.1);
+        }
+    }
+}
+
+body {
+    background-color: #020617; /* Slate 950 - Dark Theme Base */
+    color: #e2e8f0; /* Slate 200 - Light Text */
+    font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Custom Scrollbar for Webkit */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
