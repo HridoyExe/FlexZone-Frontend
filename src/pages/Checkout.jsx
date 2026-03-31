@@ -2,18 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import useMemberships from '../features/memberships/useFetchMemberships';
 import usePayments from '../features/payments/usePayments';
+import useAuthContext from '../hooks/useAuthContext';
 
 const Checkout = () => {
     const { planId } = useParams();
     const navigate = useNavigate();
     const { getMembership } = useMemberships();
     const { initiateMembershipPayment, loading: paymentLoading, error: paymentError } = usePayments();
+    const { user } = useAuthContext();
 
     const [plan, setPlan] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [formData, setFormData] = useState({
         cus_name: '',
+        cus_email: '',
         cus_phone: '',
         cus_address: ''
     });
@@ -32,6 +35,17 @@ const Checkout = () => {
         fetchPlan();
     }, [planId]);
 
+    // Pre-fill user data when user or plan changes
+    useEffect(() => {
+        if (user) {
+            setFormData(prev => ({
+                ...prev,
+                cus_name: `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username || '',
+                cus_email: user.email || ''
+            }));
+        }
+    }, [user]);
+
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
@@ -40,7 +54,7 @@ const Checkout = () => {
     const handlePayment = async (e) => {
         e.preventDefault();
 
-        if (!formData.cus_name || !formData.cus_phone || !formData.cus_address) {
+        if (!formData.cus_name || !formData.cus_email || !formData.cus_phone || !formData.cus_address) {
             alert("Please fill in all the information fields.");
             return;
         }
@@ -143,6 +157,22 @@ const Checkout = () => {
                                         />
                                     </div>
                                     <div className="space-y-2">
+                                        <label className="text-[10px] uppercase font-black text-slate-500 tracking-widest ml-4">Email Address</label>
+                                        <input
+                                            type="email"
+                                            name="cus_email"
+                                            value={formData.cus_email}
+                                            onChange={handleInputChange}
+                                            required
+                                            placeholder="john@example.com"
+                                            className="w-full opacity-50 bg-slate-950 border border-slate-800 text-white px-6 py-4 rounded-2xl focus:outline-none focus:border-red-600 transition-all placeholder:text-slate-700"
+                                            readOnly={!!user?.email}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="space-y-2">
                                         <label className="text-[10px] uppercase font-black text-slate-500 tracking-widest ml-4">Phone Number</label>
                                         <input
                                             type="tel"
@@ -153,6 +183,9 @@ const Checkout = () => {
                                             placeholder="+8801XXXXXXXXX"
                                             className="w-full bg-slate-950 border border-slate-800 text-white px-6 py-4 rounded-2xl focus:outline-none focus:border-red-600 transition-all placeholder:text-slate-700"
                                         />
+                                    </div>
+                                    <div className="space-y-2 opacity-0 pointer-events-none md:block hidden">
+                                        {/* Spacer */}
                                     </div>
                                 </div>
 
