@@ -36,7 +36,7 @@ const MembershipSection = () => {
               ))
             ) : (
               <div className="col-span-full text-center text-slate-500 font-bold py-10 bg-slate-950/50 rounded-3xl border border-slate-800">
-                Please login to explore our exclusive membership plans.
+                No membership plans available at the moment.
               </div>
             )}
           </div>

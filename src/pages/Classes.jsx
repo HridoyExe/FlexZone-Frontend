@@ -3,10 +3,12 @@ import FeedbackSection from "../features/classes/ClassFeedback";
 import useFetchClasses from "../features/classes/useFetchClasses";
 import useFetchClassBookings from "../hooks/useFetchClassBookings";
 import ClassList from "../features/classes/ClassList";
+import useAuthContext from "../hooks/useAuthContext";
 
 const ClassesPage = () => {
     const { classes, loading } = useFetchClasses();
     const { createBooking } = useFetchClassBookings(false);
+    const { user } = useAuthContext();
     const [selectedCallbackId, setSelectedCallbackId] = useState(null);
 
     if (loading) return (
@@ -47,6 +49,7 @@ const ClassesPage = () => {
 
                 <ClassList
                     classes={classes}
+                    user={user}
                     onShowReviews={setSelectedCallbackId}
                     onBook={createBooking}
                 />

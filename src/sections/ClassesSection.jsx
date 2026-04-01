@@ -2,9 +2,11 @@ import React from "react";
 import { Link } from "react-router-dom";
 import useFitnessClasses from "../features/classes/useFetchClasses";
 import ClassCard from "../features/classes/ClassCard";
+import useAuthContext from "../hooks/useAuthContext";
 
 const ClassesSection = () => {
   const { classes, loading } = useFitnessClasses();
+  const { user } = useAuthContext();
 
   const formatSchedule = (isoString) => {
     if (!isoString) return "Flexible Schedule";
@@ -44,12 +46,12 @@ const ClassesSection = () => {
                   key={cls.id}
                   cls={cls}
                   formatSchedule={formatSchedule}
+                  user={user}
                 />
               ))
             ) : (
               <div className="col-span-full text-center text-slate-500 font-bold py-10 bg-slate-950/50 rounded-3xl border border-slate-800">
-                Please login to access featured classes.
-
+                No featured classes available at the moment.
               </div>
             )}
           </div>

@@ -65,7 +65,7 @@ const MemberDashboard = () => {
                             <h1 className="text-4xl md:text-5xl font-black text-white uppercase tracking-tighter leading-tight">
                                 Push Your Limits, <br />
                                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-600">
-                                    {user?.username || 'Warrior'}
+                                    {user?.first_name || user?.email || 'Warrior'}
                                 </span>
                             </h1>
                             <p className="text-slate-400 mt-4 max-w-md font-medium">Your fitness journey continues here. Track your progress, manage sessions, and stay focused.</p>
@@ -133,7 +133,7 @@ const MemberDashboard = () => {
                                     {nextClass.fitness_class?.name}
                                 </h4>
                                 <p className="text-red-500 font-bold text-sm">{formatTime(nextClass.fitness_class?.schedule_time)}</p>
-                                <p className="text-slate-500 text-[10px] font-bold uppercase mt-1">Instructor: {nextClass.fitness_class?.instructor?.username}</p>
+                                <p className="text-slate-500 text-[10px] font-bold uppercase mt-1">Instructor: {nextClass.fitness_class?.instructor?.first_name || nextClass.fitness_class?.instructor?.email}</p>
                             </div>
                         ) : (
                             <div className="flex-1 flex flex-col justify-between">

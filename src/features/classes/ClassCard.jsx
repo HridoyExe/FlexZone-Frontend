@@ -1,6 +1,8 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-const ClassCard = ({ cls, formatSchedule, onShowReviews, onBook }) => {
+const ClassCard = ({ cls, formatSchedule, onShowReviews, onBook, user }) => {
+    const navigate = useNavigate();
     const [isBooking, setIsBooking] = useState(false);
     const [isBooked, setIsBooked] = useState(false);
 
@@ -9,6 +11,10 @@ const ClassCard = ({ cls, formatSchedule, onShowReviews, onBook }) => {
     const isFull = bookedCount >= capacity;
 
     const handleBook = async () => {
+        if (!user) {
+            navigate("/login");
+            return;
+        }
         if (!onBook) return;
         setIsBooking(true);
         try {

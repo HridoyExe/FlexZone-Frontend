@@ -9,8 +9,35 @@ const StaffDashboard = () => {
     const { user } = useAuthContext();
     const { classes, deleteClass, loading: classLoading } = useFitnessClasses();
     const { bookings, loading: bookingsLoading } = useFetchClassBookings();
-    const { markAttendance } = useFetchAttendance();
+    const { markAttendance, attendance } = useFetchAttendance();
     const [activeSection, setActiveSection] = useState('overview');
+
+    // UI feedback
+    const [successMsg, setSuccessMsg] = useState('');
+    const [errorMsg, setErrorMsg] = useState('');
+
+    const handleMarkAttendance = async (data) => {
+        setSuccessMsg('');
+        setErrorMsg('');
+        try {
+            await markAttendance(data);
+            setSuccessMsg(`Attendance marked as ${data.status.toUpperCase()}!`);
+            setTimeout(() => setSuccessMsg(''), 3000);
+        } catch (err) {
+            setErrorMsg("Failed to update attendance.");
+            setTimeout(() => setErrorMsg(''), 3000);
+        }
+    };
+
+    const getTodayStatus = (memberId, classId) => {
+        const today = new Date().toISOString().split('T')[0];
+        const record = attendance.find(a => 
+            a.member === memberId && 
+            a.fitness_class === classId && 
+            a.date === today
+        );
+        return record ? record.status : null;
+    };
 
     const myClasses = classes.filter(cls => cls.instructor?.id === user?.id);
     const totalBookings = bookings.length;
@@ -93,7 +120,15 @@ const StaffDashboard = () => {
                     {/* OVERVIEW SECTION */}
                     {activeSection === 'overview' && (
                         <div className="space-y-12">
-                            {/* Stats Grid */}
+                             {/* Status Notifications */}
+                             {(successMsg || errorMsg) && (
+                                 <div className={`p-4 rounded-2xl mb-8 flex items-center justify-between animate-fade-in-up ${successMsg ? 'bg-green-500/10 border border-green-500/20 text-green-500' : 'bg-red-500/10 border border-red-500/20 text-red-500'}`}>
+                                     <span className="text-[10px] font-black uppercase tracking-widest">{successMsg || errorMsg}</span>
+                                     <button onClick={() => { setSuccessMsg(''); setErrorMsg(''); }} className="text-xs">✕</button>
+                                 </div>
+                             )}
+
+                             {/* Stats Grid */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                                 <div className="bg-slate-900 p-8 rounded-[2rem] border border-slate-800 group hover:border-blue-600/30 transition-all duration-500">
                                     <div className="flex items-center justify-between mb-6">
@@ -230,10 +265,10 @@ const StaffDashboard = () => {
                                                 <td className="px-10 py-8">
                                                     <div className="flex items-center gap-4">
                                                         <div className="w-10 h-10 bg-slate-950 border border-slate-800 rounded-full flex items-center justify-center font-black text-xs text-blue-500 shadow-inner">
-                                                            {booking.member?.username?.charAt(0).toUpperCase()}
+                                                            {booking.member?.email?.charAt(0).toUpperCase()}
                                                         </div>
                                                         <div>
-                                                            <p className="font-black text-slate-200 text-sm tracking-tight">{booking.member?.username}</p>
+                                                            <p className="font-black text-slate-200 text-sm tracking-tight">{booking.member?.first_name ? `${booking.member.first_name} ${booking.member.last_name || ''}` : booking.member?.email}</p>
                                                             <p className="text-[10px] text-slate-500 font-bold uppercase">ID: #{booking.member?.id}</p>
                                                         </div>
                                                     </div>
@@ -242,20 +277,32 @@ const StaffDashboard = () => {
                                                     <p className="font-black text-slate-400 text-xs uppercase tracking-widest">{booking.fitness_class?.name}</p>
                                                 </td>
                                                 <td className="px-10 py-8 text-right">
-                                                    <div className="flex justify-end gap-3">
-                                                        <button
-                                                            onClick={() => markAttendance({ member: booking.member.id, fitness_class: booking.fitness_class.id, status: 'Present' })}
-                                                            className="bg-green-500/10 text-green-500 border border-green-500/20 px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-green-500 hover:text-white transition-all shadow-sm"
-                                                        >
-                                                            Present
-                                                        </button>
-                                                        <button
-                                                            onClick={() => markAttendance({ member: booking.member.id, fitness_class: booking.fitness_class.id, status: 'Absent' })}
-                                                            className="bg-red-500/10 text-red-500 border border-red-500/20 px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all shadow-sm"
-                                                        >
-                                                            Absent
-                                                        </button>
-                                                    </div>
+                                                     <div className="flex justify-end items-center gap-6">
+                                                         {/* Current Status Badge */}
+                                                         {getTodayStatus(booking.member?.id, booking.fitness_class?.id) && (
+                                                             <div className="flex flex-col items-end">
+                                                                 <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1">Today's Status</span>
+                                                                 <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${getTodayStatus(booking.member?.id, booking.fitness_class?.id) === 'present' ? 'bg-green-500/20 text-green-500' : 'bg-red-500/20 text-red-500'}`}>
+                                                                     {getTodayStatus(booking.member?.id, booking.fitness_class?.id)}
+                                                                 </span>
+                                                             </div>
+                                                         )}
+                                                         
+                                                         <div className="flex gap-3">
+                                                             <button
+                                                                 onClick={() => handleMarkAttendance({ member: booking.member.id, fitness_class: booking.fitness_class.id, status: 'present' })}
+                                                                 className={`px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm ${getTodayStatus(booking.member?.id, booking.fitness_class?.id) === 'present' ? 'bg-green-500 text-white' : 'bg-green-500/10 text-green-500 border border-green-500/20 hover:bg-green-500 hover:text-white'}`}
+                                                             >
+                                                                 Present
+                                                             </button>
+                                                             <button
+                                                                 onClick={() => handleMarkAttendance({ member: booking.member.id, fitness_class: booking.fitness_class.id, status: 'absent' })}
+                                                                 className={`px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm ${getTodayStatus(booking.member?.id, booking.fitness_class?.id) === 'absent' ? 'bg-red-500 text-white' : 'bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500 hover:text-white'}`}
+                                                             >
+                                                                 Absent
+                                                             </button>
+                                                         </div>
+                                                     </div>
                                                 </td>
                                             </tr>
                                         ))}

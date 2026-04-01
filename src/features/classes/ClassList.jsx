@@ -1,7 +1,7 @@
 import React from "react";
 import ClassCard from "./ClassCard";
 
-const ClassList = ({ classes, onShowReviews, onBook }) => {
+const ClassList = ({ classes, user, onShowReviews, onBook }) => {
 
     const formatSchedule = (isoString) => {
         if (!isoString) return "Flexible Schedule";
@@ -18,6 +18,7 @@ const ClassList = ({ classes, onShowReviews, onBook }) => {
                     formatSchedule={formatSchedule}
                     onShowReviews={onShowReviews}
                     onBook={onBook}
+                    user={user}
                 />
             ))}
         </div>
