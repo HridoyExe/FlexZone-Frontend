@@ -12,7 +12,7 @@ const AdminDashboard = () => {
     const { classes, deleteClass, loading: classLoading } = useFitnessClasses();
     const { bookings, loading: bookingsLoading } = useFetchClassBookings();
     const { markAttendance, attendance } = useFetchAttendance();
-    const { reports, loading: reportsLoading } = useReports();
+    const { reports, loading: reportsLoading, refreshReports } = useReports();
 
     // Navigation and UX State
     const [activeSection, setActiveSection] = useState('overview');
@@ -26,6 +26,7 @@ const AdminDashboard = () => {
         setErrorMsg('');
         try {
             await markAttendance(data);
+            await refreshReports();
             setSuccessMsg(`Attendance marked as ${data.status.toUpperCase()}!`);
             setTimeout(() => setSuccessMsg(''), 3000);
         } catch (err) {
@@ -505,7 +506,12 @@ const AdminDashboard = () => {
                                                     <p className="font-black text-slate-200 text-sm tracking-tight uppercase">{att.member_name}</p>
                                                     <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">{att.class_name}</p>
                                                 </div>
-                                                <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">{new Date(att.date).toLocaleDateString()}</span>
+                                                <div className="flex flex-col items-end">
+                                                    <span className={`text-[8px] font-black px-2 py-0.5 rounded uppercase tracking-widest ${att.status === 'present' ? 'bg-green-500/10 text-green-500 border border-green-500/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}>
+                                                        {att.status}
+                                                    </span>
+                                                    <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest mt-1">{new Date(att.date).toLocaleDateString()}</span>
+                                                </div>
                                             </div>
                                         ))}
                                     </div>
